@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>중부재해예방(주) 브리핑 | 산업안전 최신정보 포털</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .tab-active {
+      background-color: #0f172a;
+      color: #ffffff;
+    }
+    .modal-backdrop {
+      background-color: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 긴급 경보 배너 -->
+  <div id="alertBanner" class="bg-gradient-to-r from-red-700 via-red-600 to-amber-600 text-white text-sm">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="bannerBadge" class="inline-flex items-center px-2 py-0.5 rounded bg-white/20 font-bold text-xs tracking-wide">긴급경보</span>
+        <span id="bannerText" class="font-medium">동절기 건설현장 갈탄·열풍기 일산화탄소(CO) 질식 및 용접 불티 화재 경보 발령</span>
+        <span class="hidden md:inline text-white/60">|</span>
+        <span id="bannerSubBadge" class="inline-flex items-center px-2 py-0.5 rounded bg-amber-300 text-slate-900 font-bold text-xs">자동수집</span>
+        <span id="bannerSubText" class="font-semibold text-amber-100">고용노동부·안전보건공단 최신정보 연동</span>
+      </div>
+      <button onclick="closeAlertBanner()" class="text-white/80 hover:text-white text-xs underline shrink-0">닫기</button>
+    </div>
+  </div>
+
+  <!-- 헤더 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-white border border-slate-200 flex items-center justify-center shadow-sm p-0.5 shrink-0">
+          <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="중부재해예방(주) 로고">
+            <circle cx="60" cy="60" r="46" fill="none" stroke="#0070E0" stroke-width="14" stroke-dasharray="255 34" stroke-dashoffset="-17"/>
+            <rect x="52" y="29" width="16" height="62" rx="1.5" fill="#22C500"/>
+            <rect x="29" y="52" width="62" height="16" rx="1.5" fill="#22C500"/>
+            <text x="41" y="47" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a" font-family="sans-serif">J</text>
+            <text x="79" y="47" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a" font-family="sans-serif">B</text>
+            <text x="41" y="83" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a" font-family="sans-serif">A</text>
+            <text x="79" y="83" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a" font-family="sans-serif">P</text>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-extrabold tracking-tight text-slate-900">중부재해예방(주) 브리핑</h1>
+            <span id="headerSyncBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">자동연동</span>
+            <button id="reopenBannerBtn" onclick="openAlertBanner()" class="hidden text-xs font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 hover:bg-red-100">🔔 경보열기</button>
+          </div>
+          <p class="text-xs text-slate-500">대한민국 산업안전 최신정보 · 현장 TBM · MSDS 실무 포털</p>
+        </div>
+      </div>
+
+      <!-- 네비게이션 탭 -->
+      <nav class="flex flex-wrap items-center gap-1.5" aria-label="주요 메뉴">
+        <button data-tab="feed" class="nav-tab tab-active px-3.5 py-2 rounded-lg text-sm font-semibold transition">최신정보 피드</button>
+        <button data-tab="tbm" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">오늘의 TBM</button>
+        <button data-tab="msds" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">MSDS 빠른조회</button>
+        <button data-tab="scrap" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+          내 스크랩
+          <span id="navScrapCount" class="px-1.5 py-0.5 text-xs rounded-full bg-amber-100 text-amber-800 font-bold">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+
+    <!-- 4개 KPI 요약 카드 -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+          <span>2026 최신 안전정보</span>
+          <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700">실시간</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiTotalFeed" class="text-2xl font-extrabold text-slate-900">10건</span>
+          <span class="text-xs text-slate-500">법령·속보·계절·기계</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+          <span>오늘의 TBM 점검률</span>
+          <span id="kpiTbmIndustry" class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">건설업</span>
+        </div>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpiTbmPercent" class="text-2xl font-extrabold text-emerald-600">0%</span>
+          <span id="kpiTbmFraction" class="text-xs text-slate-500">0 / 7 완료</span>
+        </div>
+        <div class="mt-2 w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+          <div id="kpiTbmBar" class="bg-emerald-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+          <span>위험성평가 과태료 시행</span>
+          <span class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-bold">D-3</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span class="text-2xl font-extrabold text-red-600">2027.01.01</span>
+        </div>
+        <p class="mt-1 text-xs text-slate-500">최초·정기·수시평가 증빙 필수</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+          <span>내 스크랩 보관함</span>
+          <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700">로컬저장</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiScrapCount" class="text-2xl font-extrabold text-slate-900">0건</span>
+          <span class="text-xs text-slate-500">현장 교육용 즐겨찾기</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- [TAB 1] 최신정보 피드 -->
+    <section id="tab-feed" class="tab-panel space-y-5">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2 text-xs text-slate-600">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+            <span id="syncStatusText" class="font-medium">최신 안전정보 확인 중...</span>
+          </div>
+          <button id="refreshFeedBtn" onclick="fetchLiveFeed(true)" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition flex items-center gap-1">
+            <span>🔄</span><span>최신정보 새로고침</span>
+          </button>
+        </div>
+        <div class="flex flex-col md:flex-row gap-3">
+          <div class="relative flex-1">
+            <input id="feedSearch" type="text" placeholder="키워드 검색 (예: 위험성평가, 일산화탄소, 지게차, 추락, 폭염, MSDS)..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+            <span class="absolute left-3.5 top-2.5 text-slate-400">🔍</span>
+          </div>
+          <select id="industryFilter" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
+            <option value="전체">전체 업종</option>
+            <option value="건설업">건설업</option>
+            <option value="제조업">제조업</option>
+            <option value="물류/공통">물류/공통</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2" id="categoryFilterGroup">
+          <button data-cat="전체" class="cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white">전체</button>
+          <button data-cat="법령·제도" class="cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">법령·제도</button>
+          <button data-cat="사고예방속보" class="cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">사고예방속보</button>
+          <button data-cat="계절안전" class="cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">계절안전</button>
+          <button data-cat="기계·설비" class="cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">기계·설비</button>
+        </div>
+      </div>
+
+      <div id="feedGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- [TAB 2] 오늘의 TBM 체크리스트 -->
+    <section id="tab-tbm" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">오늘의 TBM(작업 전 안전점검회의) 체크리스트</h2>
+            <p class="text-xs text-slate-500 mt-0.5">업종별 7대 핵심 점검 항목 · 체크 내역은 기기 내에 자동 저장됩니다.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="copyTbmReport()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">📋 리포트 복사</button>
+            <button onclick="resetTbm()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition">초기화</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button data-tbm-ind="건설업" class="tbm-ind-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-900 text-white">건설업</button>
+          <button data-tbm-ind="제조업" class="tbm-ind-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">제조업</button>
+          <button data-tbm-ind="물류/공통" class="tbm-ind-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">물류/공통</button>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 flex items-center justify-between">
+          <div>
+            <span class="text-xs font-semibold text-slate-500">현재 업종 점검 진행률</span>
+            <div class="text-xl font-extrabold text-slate-900" id="tbmProgressText">0 / 7 완료 (0%)</div>
+          </div>
+          <div class="w-40 bg-slate-200 rounded-full h-3 overflow-hidden">
+            <div id="tbmProgressBar" class="bg-emerald-500 h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="tbmChecklistContainer" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- [TAB 3] MSDS 빠른조회 -->
+    <section id="tab-msds" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">현장 주요 유해화학물질 MSDS 빠른조회</h2>
+          <p class="text-xs text-slate-500">물질명, 화학식, CAS 번호 또는 취급 공정으로 검색하여 필수 보호구(PPE)와 응급조치를 확인하세요.</p>
+        </div>
+        <div class="relative w-full sm:w-80">
+          <input id="msdsSearch" type="text" placeholder="물질명, CAS No. 검색 (예: CO, 톨루엔)..."
+            class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          <span class="absolute left-3 top-2 text-slate-400">🧪</span>
+        </div>
+      </div>
+
+      <div id="msdsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- [TAB 4] 내 스크랩 -->
+    <section id="tab-scrap" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">스크랩한 산업안전 정보</h2>
+          <p class="text-xs text-slate-500">현장 안전교육 및 TBM 공유용으로 저장한 항목입니다.</p>
+        </div>
+        <button onclick="clearScraps()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-semibold">전체 삭제</button>
+      </div>
+      <div id="scrapGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-7xl mx-auto px-4 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-500">
+      <div>
+        <strong class="text-slate-800">중부재해예방(주) 브리핑</strong> · 고용노동부·안전보건공단(KOSHA) 공개 기준을 반영한 현장 실무 대시보드
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="openApiModal()" class="text-slate-700 font-semibold underline hover:text-slate-900">공공데이터포털 · KOSHA Open API 연동 안내</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 상세 정보 모달 -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div class="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between">
+        <div id="modalBadges" class="flex flex-wrap items-center gap-2"></div>
+        <button onclick="closeDetailModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+      <div class="p-6 space-y-5">
+        <div>
+          <h3 id="modalTitle" class="text-xl font-extrabold text-slate-900 leading-snug"></h3>
+          <p id="modalMeta" class="text-xs text-slate-500 mt-1.5"></p>
+        </div>
+        <div id="modalSummary" class="text-sm text-slate-700 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200"></div>
+        <div>
+          <h4 class="text-sm font-bold text-slate-900 mb-2">현장 핵심 이행사항</h4>
+          <ul id="modalActions" class="space-y-1.5 text-sm text-slate-700 list-disc pl-5"></ul>
+        </div>
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <a id="modalLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-4 py-2 rounded-xl border border-blue-200 bg-blue-50 text-sm font-semibold text-blue-700 hover:bg-blue-100">🔗 원문 보기</a>
+          <button id="modalScrapBtn" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">스크랩</button>
+          <button id="modalCopyBtn" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800">📋 현장 공유용 요약 복사</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Open API 안내 모달 -->
+  <div id="apiModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">공공데이터포털 · KOSHA Open API 연동 안내</h3>
+        <button onclick="closeApiModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+      <div class="p-6 space-y-4 text-sm text-slate-700">
+        <p class="leading-relaxed">실제 운영 환경에서는 아래 공공 API 키를 발급받아 백엔드 프록시(CORS 우회 및 키 보호)를 통해 실시간 안전정보와 MSDS를 자동 동기화할 수 있습니다.</p>
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2 text-xs">
+          <div><strong class="text-slate-900">1. 안전보건공단(KOSHA) 화학물질정보(MSDS) API</strong><br><span class="text-slate-500">data.go.kr → '안전보건공단_화학물질정보' 신청 (CAS No. 및 국문명 조회)</span></div>
+          <div><strong class="text-slate-900">2. 고용노동부 중대재해 사이렌 · 산업안전보건 법령 RSS/API</strong><br><span class="text-slate-500">국가법령정보센터(law.go.kr) Open API로 산업안전보건법·중대재해처벌법 개정 자동 수집</span></div>
+          <div><strong class="text-slate-900">3. 기상청 단기예보·특보 API</strong><br><span class="text-slate-500">현장 위치 기반 한파·폭염·강풍 특보 연동 및 TBM 자동 경보</span></div>
+        </div>
+        <div class="text-right">
+          <button onclick="closeApiModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">확인</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <script>
+    const FEED_JSON_URL = "__FEED_JSON_URL__";
+    const DEFAULT_FEED_DATA = [
+      {
+        id: "ks-01",
+        title: "2027년 1월 1일 위험성평가 미실시 과태료 시행 최종 점검 가이드",
+        category: "법령·제도",
+        industry: "물류/공통",
+        date: "2026-12-26",
+        source: "고용노동부",
+        urgent: true,
+        summary: "2027년 1월 1일부터 위험성평가 미실시 및 근로자 참여 누락 사업장에 대한 과태료 부과 규정이 본격 시행됩니다. 상시근로자 5인 이상 전 사업장은 연말까지 최초·정기·수시평가 기록과 개선조치 증빙을 정비해야 합니다.",
+        actions: [
+          "최초·정기·수시 위험성평가 실시 결과서 및 근로자 서명부 비치 확인",
+          "유해·위험요인 파악부터 감소대책 수립·이행까지 전 과정 사진·결재 증빙 확보",
+          "TBM(작업 전 안전점검회의)과 연계한 상시 위험성평가 공유 체계 운영"
+        ]
+      },
+      {
+        id: "ks-02",
+        title: "[동절기 경보] 콘크리트 양생 갈탄·열풍기 일산화탄소(CO) 질식사고 주의",
+        category: "계절안전",
+        industry: "건설업",
+        date: "2026-12-24",
+        source: "안전보건공단(KOSHA)",
+        urgent: true,
+        summary: "겨울철 콘크리트 보온양생 공간 내 갈탄·목탄 난로 사용 시 무색·무취의 일산화탄소(CO)가 급격히 축적되어 치명적인 질식재해로 이어지고 있습니다. 전기열풍기 대체 및 출입 전 복합가스농도 측정이 필수입니다.",
+        actions: [
+          "보온양생 시 가급적 갈탄 대신 전기열풍기·온수양생 등 비연소 방식 적용",
+          "양생 공간 출입 전 산소(18~23.5%), CO(30ppm 미만) 농도 측정 및 기록",
+          "밀폐공간 출입금지 표지 부착 및 송기마스크·공기호흡기 현장 비치"
+        ]
+      },
+      {
+        id: "ks-03",
+        title: "[사고예방속보] 용접·용단 작업 불티 비산으로 인한 단열재 대형화재 예방",
+        category: "사고예방속보",
+        industry: "건설업",
+        date: "2026-12-21",
+        source: "중대재해 사이렌",
+        urgent: false,
+        summary: "동절기 건조한 대기 환경에서 우레탄폼·스티로폼 등 가연성 단열재 인근 용접·용단 작업 중 불티가 비산하여 대형화재로 확산되는 사고가 빈발하고 있습니다.",
+        actions: [
+          "화기작업 반경 11m 이내 가연물 제거 및 방염포·불티비산방지포 설치",
+          "화재감시자 전담 배치 및 소화기·비상경보설비 작업지점 근접 비치",
+          "작업 종료 후 최소 30분~1시간 이상 잔불 감시 및 열화상 점검 실시"
+        ]
+      },
+      {
+        id: "ks-04",
+        title: "지게차 후방 AI 인체인식 카메라 및 블루스팟 설치 지원사업 확대 안내",
+        category: "기계·설비",
+        industry: "물류/공통",
+        date: "2026-12-18",
+        source: "안전보건공단(KOSHA)",
+        urgent: false,
+        summary: "물류창고 및 제조사업장 내 지게차 부딪힘·끼임 중대재해 예방을 위해 50인 미만 사업장 대상 스마트 안전장치(AI 인체인식 경보, 블루스팟, 속도제한장치) 보조금 지원 비율이 상향되었습니다.",
+        actions: [
+          "지게차 작업구간 내 보행자 통로 물리적 분리(가드레일·차선 도색)",
+          "후진 경보음, 후방카메라, 좌석안전띠 정상 작동 여부 일일 점검",
+          "지게차 운전자 자격(면허·교육 이수) 확인 및 유도자 배치 기준 준수"
+        ]
+      },
+      {
+        id: "ks-05",
+        title: "제조업 컨베이어·프레스 정비·청소 중 끼임사고 예방 LOTO 의무 강화",
+        category: "기계·설비",
+        industry: "제조업",
+        date: "2026-12-15",
+        source: "고용노동부",
+        urgent: false,
+        summary: "설비 가동 상태에서 이물질 제거, 청소, 점검을 수행하다 발생하는 끼임 사망사고를 근절하기 위해 잠금장치(Lock-Out) 및 표지판(Tag-Out) 미이행 사업장에 대한 불시 감독이 강화됩니다.",
+        actions: [
+          "비정형 작업(정비·청소·보수) 시 반드시 운전 정지 및 메인 전원 차단",
+          "작업자 개인별 자물쇠 체결 및 '조작금지' 표지판(LOTO) 부착 의무화",
+          "방호울·인터록(연동장치) 임의 해체 금지 및 일일 정상작동 점검"
+        ]
+      },
+      {
+        id: "ks-06",
+        title: "[사고예방속보] 지붕 채광창(선라이트) 밟음 추락 사망사고 집중 경보",
+        category: "사고예방속보",
+        industry: "건설업",
+        date: "2026-12-11",
+        source: "중대재해 사이렌",
+        urgent: true,
+        summary: "축사·공장·창고 지붕 보수 및 태양광 설비 점검 중 노후된 선라이트(채광창)를 밟아 파손되면서 추락하는 사고가 지속 발생하고 있습니다.",
+        actions: [
+          "지붕 작업 전 채광창 안전덮개 설치 또는 폭 30cm 이상 견고한 작업발판 확보",
+          "지붕 하부 추락방호망 설치 및 안전대 부착설비(구명줄) 체결 철저",
+          "강풍·결빙·강설 시 지붕 위 작업 즉시 중지"
+        ]
+      },
+      {
+        id: "ks-07",
+        title: "2026 하반기 개정 화학물질관리·MSDS 영업비밀 사전심사 준수사항",
+        category: "법령·제도",
+        industry: "제조업",
+        date: "2026-12-08",
+        source: "안전보건공단(KOSHA)",
+        urgent: false,
+        summary: "유해화학물질 취급 사업장은 최신 개정 MSDS를 작업장 내 근로자가 쉽게 볼 수 있는 장소에 게시·비치해야 하며, 소분 용기에도 GHS 경고표지를 누락 없이 부착해야 합니다.",
+        actions: [
+          "취급 화학물질 목록과 최신 개정판 MSDS 대조 및 현장 비치 확인",
+          "소분·이동용기 전면 GHS 그림문자·신호어·유해위험문구 라벨 부착",
+          "신규 도입 물질 취급 전 근로자 특별안전보건교육(MSDS 교육) 실시"
+        ]
+      },
+      {
+        id: "ks-08",
+        title: "[계절안전] 한파특보 발령 시 옥외작업 한랭질환 예방 3대 기본수칙",
+        category: "계절안전",
+        industry: "물류/공통",
+        date: "2026-12-04",
+        source: "고용노동부",
+        urgent: false,
+        summary: "체감온도 영하 12℃ 이하 한파주의보·경보 시 옥외 건설·물류·환경미화 근로자의 저체온증 및 동상 예방을 위한 따뜻한 옷·따뜻한 물·따뜻한 장소 제공이 필수입니다.",
+        actions: [
+          "방한복·방한화·방한장갑 지급 및 젖은 의복 즉시 교체 지원",
+          "작업장 인근 난방 쉼터 확보 및 따뜻한 음료 상시 비치",
+          "고혈압·심뇌혈관 질환자 등 민감군 새벽·야간 옥외작업 조정"
+        ]
+      },
+      {
+        id: "ks-09",
+        title: "50인 미만 사업장 중대재해처벌법 안전보건관리체계 핵심 7요소 자가진단",
+        category: "법령·제도",
+        industry: "물류/공통",
+        date: "2026-11-29",
+        source: "고용노동부",
+        urgent: false,
+        summary: "5인 이상 50인 미만 사업장도 중대재해처벌법 전면 적용 대상입니다. 경영책임자의 안전보건 목표 수립, 종사자 의견청취, 반기 1회 이상 이행점검 기록이 핵심 방어 요소입니다.",
+        actions: [
+          "안전보건 경영방침·목표 수립 및 전 직원 공유(게시)",
+          "반기 1회 이상 안전보건관리체계 이행 여부 점검 및 개선조치 기록",
+          "도급·용역·위탁 시 수급업체 안전보건 수준 평가 기준 마련"
+        ]
+      },
+      {
+        id: "ks-10",
+        title: "산업용 로봇·협동로봇 작업구역 방호장치 및 안전거리 기준 안내",
+        category: "기계·설비",
+        industry: "제조업",
+        date: "2026-11-24",
+        source: "안전보건공단(KOSHA)",
+        urgent: false,
+        summary: "자동화 공정 확대에 따라 산업용 로봇 셀 내부 진입 중 협착·충돌 사고가 증가하고 있습니다. 협동로봇 역시 안전인증 및 설치작업장 안전검사 기준을 충족해야 합니다.",
+        actions: [
+          "로봇 가동 반경 외부 높이 1.8m 이상 안전매트·방호울 및 출입문 인터록 설치",
+          "교시(티칭) 작업 시 저속 운전(250mm/s 이하) 및 비상정지 스위치 휴대",
+          "로봇 셀 출입구 잠금상태 및 감시자 배치 절차 준수"
+        ]
+      }
+    ];
+
+    const TBM_DATA = {
+      "건설업": [
+        "고소작업(2m 이상) 안전대 체결 및 안전난간·작업발판 고정 상태 확인",
+        "동절기 콘크리트 양생장소 밀폐공간 산소·CO 농도 측정 및 환기 확인",
+        "용접·용단 화기작업 시 불티비산방지포·소화기 비치 및 화재감시자 배치",
+        "굴착면 기울기 준수 및 흙막이 지보공 변형·지반 침하 여부 점검",
+        "크레인·굴착기 등 건설기계 작업반경 내 출입통제 및 유도자 배치",
+        "가설전선 피복 손상, 누전차단기 작동 및 분전함 잠금·접지 확인",
+        "작업자 개인보호구(안전모 턱끈, 안전화, 방한장구) 착용 상태 확인"
+      ],
+      "제조업": [
+        "설비 정비·청소·점검 전 운전 정지 및 LOTO(잠금장치·표지판) 체결 확인",
+        "프레스·컨베이어·회전체 덮개 및 광전자식 방호장치 정상 작동 여부",
+        "유해화학물질 소분용기 GHS 경고표지 부착 및 최신 MSDS 현장 비치",
+        "국소배기장치 가동 상태 및 방독·방진마스크 필터 교체 주기 확인",
+        "지게차·호이스트 작업구역 보행자 통로 분리 및 경보장치 작동 점검",
+        "분전반 주변 가연물 적치 금지 및 비상정지 버튼 접근성 확보",
+        "신규·일용직 및 비정형 작업 투입 전 위험요인 공유 및 보호구 착용"
+      ],
+      "물류/공통": [
+        "지게차 운행 전 제동장치, 후방카메라, 블루스팟, 후진경보음 점검",
+        "상·하차 도크 레벨러 고정 및 화물차 바퀴 고임목(쐐기) 설치 확인",
+        "파렛트 적재물 편하중·붕괴 위험 여부 및 랩핑 고정 상태 점검",
+        "동절기 결빙 구간(경사로·출입구) 제설·미끄럼방지 조치 완료 확인",
+        "중량물 취급 시 2인 1조 작업 또는 대차·리프트 등 보조기구 사용",
+        "비상구·소화전 앞 적재물 방치 금지 및 통로 폭 확보 상태 점검",
+        "작업자 건강상태(피로·음주·한랭질환 증상) 확인 및 휴게시간 안내"
+      ]
+    };
+
+    const MSDS_DATA = [
+      {
+        name: "일산화탄소 (CO)",
+        cas: "630-08-0",
+        level: "치명적 질식·독성",
+        badgeClass: "bg-red-100 text-red-800",
+        hazard: "무색·무취 가스로 혈액 헤모글로빈과 결합해 산소 운반을 차단. 동절기 갈탄 양생·밀폐공간 작업 시 급성 중독 및 사망 유발.",
+        ppe: "송기마스크 또는 공기호흡기 (일반 방진·방독마스크 효과 없음), 복합가스농도측정기",
+        firstAid: "즉시 신선한 공기가 있는 곳으로 이동, 호흡 정지 시 인공호흡·산소 공급 후 119 긴급 이송."
+      },
+      {
+        name: "황화수소 (H2S)",
+        cas: "7783-06-4",
+        level: "고독성·인화성",
+        badgeClass: "bg-red-100 text-red-800",
+        hazard: "썩은 달걀 냄새가 나며 고농도 노출 시 후각 마비로 감지 불가. 맨홀·정화조·하수관거에서 즉각적인 의식소실 유발.",
+        ppe: "공기호흡기·송기마스크, 내화학성 보안경 및 보호장갑, 방폭형 가스검지기",
+        firstAid: "구조자도 반드시 공기호흡기 착용 후 접근. 피해자를 신선한 공기로 옮기고 즉시 산소 투여 및 응급 이송."
+      },
+      {
+        name: "톨루엔 (Toluene)",
+        cas: "108-88-3",
+        level: "고인화성·유기용제",
+        badgeClass: "bg-amber-100 text-amber-800",
+        hazard: "도장·방수·세척 공정에 다수 사용. 증기 흡입 시 현기증·중추신경계 억제 및 정전기 스파크에 의한 화재·폭발 위험.",
+        ppe: "유기가스용 방독마스크(정화통), 내화학성 장갑(니트릴/바이톤), 보안경, 정전기 방지화",
+        firstAid: "흡입 시 환기된 장소로 이동해 안정. 피부 접촉 시 오염 의복 제거 후 비누와 물로 15분 이상 세척."
+      },
+      {
+        name: "메탄올 (Methanol)",
+        cas: "67-56-1",
+        level: "급성독성·실명위험",
+        badgeClass: "bg-red-100 text-red-800",
+        hazard: "호흡기 및 피부 흡수로 시신경 손상(실명) 및 대사성 산증 유발. 인화성이 매우 높아 점화원 격리 필수.",
+        ppe: "유기가스용 방독마스크 또는 송기마스크, 불침투성 보호장갑·보호복, 보안경",
+        firstAid: "눈·피부 접촉 시 15분 이상 다량의 물로 세척. 흡입·섭취 시 증상이 늦게 나타날 수 있으므로 즉시 병원 진료."
+      },
+      {
+        name: "암모니아 (Ammonia)",
+        cas: "7664-41-7",
+        level: "부식성·독성가스",
+        badgeClass: "bg-orange-100 text-orange-800",
+        hazard: "냉동창고 냉매·화학공정 사용. 강한 자극취와 함께 눈·호흡기 점막에 심각한 화학적 화상 및 폐부종 유발.",
+        ppe: "암모니아용 방독마스크 또는 공기호흡기, 전면형 보안경, 내알칼리성 보호복·장갑",
+        firstAid: "오염 지역에서 신속히 대피. 눈·피부 접촉 시 최소 15~20분 이상 흐르는 물로 충분히 세척 후 병원 이송."
+      },
+      {
+        name: "염산 / 염화수소 (HCl)",
+        cas: "7647-01-0",
+        level: "강산·부식성",
+        badgeClass: "bg-orange-100 text-orange-800",
+        hazard: "금속 산세·세정 공정 사용. 피부 및 눈에 접촉 시 심각한 부식·화상 유발, 미스트 흡입 시 호흡기 손상.",
+        ppe: "산성가스용 방독마스크, 내산성 고무장갑·앞치마, 화학물질용 고글·안면보호구",
+        firstAid: "즉시 비상샤워·세안기로 15분 이상 세척. 중화제 임의 사용 금지(발열 화상 위험), 즉시 의료기관 이송."
+      },
+      {
+        name: "벤젠 (Benzene)",
+        cas: "71-43-2",
+        level: "1급 발암물질·고인화성",
+        badgeClass: "bg-purple-100 text-purple-800",
+        hazard: "장기 노출 시 백혈병 등 조혈기계 암 유발(특별관리물질). 휘발성·인화성이 높아 밀폐 설비 및 국소배기 필수.",
+        ppe: "송기마스크 또는 유기가스용 방독마스크, 불침투성 보호장갑·보호의, 보안경",
+        firstAid: "노출 즉시 신선한 공기로 이동 및 오염 의복 탈의. 피부 세척 후 직업환경의학과 등 전문 의료진 검진."
+      }
+    ];
+
+    let FEED_DATA = [...DEFAULT_FEED_DATA];
+    let currentTab = "feed";
+    let currentCategory = "전체";
+    let currentIndustry = "전체";
+    let currentTbmIndustry = "건설업";
+    let scraps = JSON.parse(localStorage.getItem("ks_scraps") || "[]");
+    let tbmState = JSON.parse(localStorage.getItem("ks_tbm_state") || "{}");
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add("hidden"), 2400);
+    }
+
+    document.querySelectorAll(".nav-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentTab = btn.dataset.tab;
+        document.querySelectorAll(".nav-tab").forEach(b => {
+          b.classList.remove("tab-active");
+          b.classList.add("text-slate-600", "hover:bg-slate-100");
+        });
+        btn.classList.add("tab-active");
+        btn.classList.remove("text-slate-600", "hover:bg-slate-100");
+
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+        document.getElementById(`tab-${currentTab}`).classList.remove("hidden");
+
+        if (currentTab === "scrap") renderScraps();
+      });
+    });
+
+    document.querySelectorAll(".cat-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentCategory = btn.dataset.cat;
+        document.querySelectorAll(".cat-btn").forEach(b => {
+          b.className = "cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200";
+        });
+        btn.className = "cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white";
+        renderFeed();
+      });
+    });
+
+    document.getElementById("industryFilter").addEventListener("change", e => {
+      currentIndustry = e.target.value;
+      renderFeed();
+    });
+    document.getElementById("feedSearch").addEventListener("input", renderFeed);
+    document.getElementById("msdsSearch").addEventListener("input", renderMsds);
+
+    function createFeedCard(item) {
+      const isScrapped = scraps.includes(item.id);
+      const catColor = {
+        "법령·제도": "bg-indigo-50 text-indigo-700",
+        "사고예방속보": "bg-red-50 text-red-700",
+        "계절안전": "bg-sky-50 text-sky-700",
+        "기계·설비": "bg-amber-50 text-amber-800"
+      }[item.category] || "bg-slate-100 text-slate-700";
+
+      return `
+        <article class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${item.urgent ? '<span class="px-2 py-0.5 rounded bg-red-600 text-white text-[11px] font-bold">긴급</span>' : ''}
+                <span class="px-2 py-0.5 rounded ${catColor} text-xs font-semibold">${item.category}</span>
+                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs font-medium">${item.industry}</span>
+              </div>
+              <button onclick="toggleScrap('${item.id}')" class="text-lg leading-none px-1.5 py-0.5 rounded hover:bg-slate-100" title="스크랩">
+                ${isScrapped ? '★' : '☆'}
+              </button>
+            </div>
+            <h3 onclick="openDetailModal('${item.id}')" class="text-base font-bold text-slate-900 hover:text-blue-700 cursor-pointer leading-snug">
+              ${item.title}
+            </h3>
+            <p class="text-sm text-slate-600 line-clamp-2 leading-relaxed">${item.summary}</p>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs text-slate-500">
+            <span>${item.source} · ${item.date}</span>
+            <div class="flex items-center gap-2">
+              <button onclick="copySummary('${item.id}')" class="text-slate-600 hover:text-slate-900 font-semibold">요약복사</button>
+              <button onclick="openDetailModal('${item.id}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800">상세보기</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderFeed() {
+      const q = document.getElementById("feedSearch").value.trim().toLowerCase();
+      const filtered = FEED_DATA.filter(item => {
+        const matchCat = currentCategory === "전체" || item.category === currentCategory;
+        const matchInd = currentIndustry === "전체" || item.industry === currentIndustry;
+        const matchQ = !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.summary.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q) ||
+          item.source.toLowerCase().includes(q);
+        return matchCat && matchInd && matchQ;
+      });
+
+      const grid = document.getElementById("feedGrid");
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-10 text-center text-sm text-slate-500 border border-slate-200">조건에 해당하는 산업안전 정보가 없습니다.</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(createFeedCard).join("");
+    }
+
+    function toggleScrap(id) {
+      if (scraps.includes(id)) {
+        scraps = scraps.filter(s => s !== id);
+        showToast("스크랩에서 제거했습니다.");
+      } else {
+        scraps.push(id);
+        showToast("스크랩에 저장했습니다.");
+      }
+      localStorage.setItem("ks_scraps", JSON.stringify(scraps));
+      updateScrapCounters();
+      renderFeed();
+      if (currentTab === "scrap") renderScraps();
+    }
+
+    function clearScraps() {
+      scraps = [];
+      localStorage.setItem("ks_scraps", JSON.stringify(scraps));
+      updateScrapCounters();
+      renderFeed();
+      renderScraps();
+      showToast("스크랩 보관함을 비웠습니다.");
+    }
+
+    function updateScrapCounters() {
+      document.getElementById("navScrapCount").textContent = scraps.length;
+      document.getElementById("kpiScrapCount").textContent = `${scraps.length}건`;
+    }
+
+    function renderScraps() {
+      const grid = document.getElementById("scrapGrid");
+      const items = FEED_DATA.filter(i => scraps.includes(i.id));
+      if (items.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-10 text-center text-sm text-slate-500 border border-slate-200">저장된 스크랩이 없습니다. 최신정보 피드에서 ☆ 버튼을 눌러 저장해 보세요.</div>`;
+        return;
+      }
+      grid.innerHTML = items.map(createFeedCard).join("");
+    }
+
+    function openDetailModal(id) {
+      const item = FEED_DATA.find(i => i.id === id);
+      if (!item) return;
+
+      document.getElementById("modalBadges").innerHTML = `
+        ${item.urgent ? '<span class="px-2 py-0.5 rounded bg-red-600 text-white text-xs font-bold">긴급</span>' : ''}
+        <span class="px-2.5 py-0.5 rounded bg-slate-100 text-slate-800 text-xs font-semibold">${item.category}</span>
+        <span class="px-2.5 py-0.5 rounded bg-blue-50 text-blue-700 text-xs font-semibold">${item.industry}</span>
+      `;
+      document.getElementById("modalTitle").textContent = item.title;
+      document.getElementById("modalMeta").textContent = `출처: ${item.source} · 게시일: ${item.date}`;
+      document.getElementById("modalSummary").textContent = item.summary;
+      document.getElementById("modalActions").innerHTML = item.actions.map(a => `<li>${a}</li>`).join("");
+
+      const scrapBtn = document.getElementById("modalScrapBtn");
+      const isScrapped = scraps.includes(item.id);
+      scrapBtn.textContent = isScrapped ? "★ 스크랩됨" : "☆ 스크랩 저장";
+      scrapBtn.onclick = () => {
+        toggleScrap(item.id);
+        openDetailModal(item.id);
+      };
+
+      const linkBtn = document.getElementById("modalLinkBtn");
+      if (item.url && (item.url.startsWith("http://") || item.url.startsWith("https://"))) {
+        linkBtn.href = item.url;
+        linkBtn.classList.remove("hidden");
+      } else {
+        linkBtn.classList.add("hidden");
+      }
+      document.getElementById("modalCopyBtn").onclick = () => copySummary(item.id);
+
+      const modal = document.getElementById("detailModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById("detailModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function copySummary(id) {
+      const item = FEED_DATA.find(i => i.id === id);
+      if (!item) return;
+      const text = `[중부재해예방(주) 현장공유] ${item.title}\n- 분류: ${item.category} (${item.industry}) / 출처: ${item.source}\n- 요약: ${item.summary}\n- 핵심 이행사항:\n${item.actions.map((a, idx) => `  ${idx + 1}. ${a}`).join("\n")}`;
+      copyToClipboard(text, "현장 공유용 요약이 클립보드에 복사되었습니다.");
+    }
+
+    document.querySelectorAll(".tbm-ind-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentTbmIndustry = btn.dataset.tbmInd;
+        document.querySelectorAll(".tbm-ind-btn").forEach(b => {
+          b.className = "tbm-ind-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200";
+        });
+        btn.className = "tbm-ind-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-900 text-white";
+        renderTbm();
+      });
+    });
+
+    function renderTbm() {
+      const list = TBM_DATA[currentTbmIndustry];
+      if (!tbmState[currentTbmIndustry]) tbmState[currentTbmIndustry] = {};
+
+      const container = document.getElementById("tbmChecklistContainer");
+      container.innerHTML = list.map((text, idx) => {
+        const checked = !!tbmState[currentTbmIndustry][idx];
+        return `
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border ${checked ? 'bg-emerald-50/70 border-emerald-200' : 'bg-white border-slate-200 hover:bg-slate-50'} cursor-pointer transition">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleTbmItem(${idx})" class="mt-0.5 w-4 h-4 accent-emerald-600 rounded" />
+            <span class="text-sm ${checked ? 'line-through text-slate-500' : 'text-slate-800 font-medium'}">${idx + 1}. ${text}</span>
+          </label>
+        `;
+      }).join("");
+
+      updateTbmProgress();
+    }
+
+    function toggleTbmItem(idx) {
+      if (!tbmState[currentTbmIndustry]) tbmState[currentTbmIndustry] = {};
+      tbmState[currentTbmIndustry][idx] = !tbmState[currentTbmIndustry][idx];
+      localStorage.setItem("ks_tbm_state", JSON.stringify(tbmState));
+      renderTbm();
+    }
+
+    function updateTbmProgress() {
+      const list = TBM_DATA[currentTbmIndustry];
+      const state = tbmState[currentTbmIndustry] || {};
+      const done = list.filter((_, idx) => state[idx]).length;
+      const pct = Math.round((done / list.length) * 100);
+
+      document.getElementById("tbmProgressText").textContent = `${done} / ${list.length} 완료 (${pct}%)`;
+      document.getElementById("tbmProgressBar").style.width = `${pct}%`;
+
+      document.getElementById("kpiTbmIndustry").textContent = currentTbmIndustry;
+      document.getElementById("kpiTbmPercent").textContent = `${pct}%`;
+      document.getElementById("kpiTbmFraction").textContent = `${done} / ${list.length} 완료`;
+      document.getElementById("kpiTbmBar").style.width = `${pct}%`;
+    }
+
+    function resetTbm() {
+      tbmState[currentTbmIndustry] = {};
+      localStorage.setItem("ks_tbm_state", JSON.stringify(tbmState));
+      renderTbm();
+      showToast(`${currentTbmIndustry} TBM 점검 내역을 초기화했습니다.`);
+    }
+
+    function copyTbmReport() {
+      const list = TBM_DATA[currentTbmIndustry];
+      const state = tbmState[currentTbmIndustry] || {};
+      const today = new Date().toISOString().slice(0, 10);
+      const done = list.filter((_, idx) => state[idx]).length;
+      const lines = list.map((t, idx) => `${state[idx] ? '[완료]' : '[미완료]'} ${idx + 1}. ${t}`);
+      const report = `[오늘의 TBM 점검 리포트 - ${currentTbmIndustry}] (${today})\n점검률: ${done}/${list.length} (${Math.round((done / list.length) * 100)}%)\n\n${lines.join("\n")}`;
+      copyToClipboard(report, "TBM 리포트 텍스트가 복사되었습니다.");
+    }
+
+    function renderMsds() {
+      const q = document.getElementById("msdsSearch").value.trim().toLowerCase();
+      const filtered = MSDS_DATA.filter(m =>
+        !q ||
+        m.name.toLowerCase().includes(q) ||
+        m.cas.toLowerCase().includes(q) ||
+        m.hazard.toLowerCase().includes(q) ||
+        m.ppe.toLowerCase().includes(q)
+      );
+
+      const grid = document.getElementById("msdsGrid");
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-10 text-center text-sm text-slate-500 border border-slate-200">검색된 유해화학물질이 없습니다.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(m => `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">${m.name}</h3>
+              <span class="text-xs text-slate-500 font-mono">CAS No. ${m.cas}</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${m.badgeClass}">${m.level}</span>
+          </div>
+          <div class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+            <strong class="text-slate-900 block mb-0.5">주요 유해·위험성</strong>
+            ${m.hazard}
+          </div>
+          <div class="text-xs text-slate-700 space-y-1.5">
+            <div><strong class="text-slate-900">🦺 필수 보호구(PPE):</strong> ${m.ppe}</div>
+            <div><strong class="text-red-700">🚑 응급조치:</strong> ${m.firstAid}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openApiModal() {
+      const m = document.getElementById("apiModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+    function closeApiModal() {
+      const m = document.getElementById("apiModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function copyToClipboard(text, successMsg) {
+      if (window.AndroidBridge && window.AndroidBridge.copyText) {
+        window.AndroidBridge.copyText(text);
+        showToast(successMsg);
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast(successMsg);
+    }
+
+    document.getElementById("detailModal").addEventListener("click", e => {
+      if (e.target.id === "detailModal") closeDetailModal();
+    });
+    document.getElementById("apiModal").addEventListener("click", e => {
+      if (e.target.id === "apiModal") closeApiModal();
+    });
+
+    function closeAlertBanner() {
+      document.getElementById("alertBanner").classList.add("hidden");
+      document.getElementById("reopenBannerBtn").classList.remove("hidden");
+    }
+    function openAlertBanner() {
+      document.getElementById("alertBanner").classList.remove("hidden");
+      document.getElementById("reopenBannerBtn").classList.add("hidden");
+    }
+
+    function applyFeedPayload(payload, statusLabel, isLive) {
+      if (payload && Array.isArray(payload.items) && payload.items.length > 0) {
+        FEED_DATA = payload.items;
+        document.getElementById("kpiTotalFeed").textContent = `${FEED_DATA.length}건`;
+      }
+      if (payload && payload.banner) {
+        if (payload.banner.badge) document.getElementById("bannerBadge").textContent = payload.banner.badge;
+        if (payload.banner.text) document.getElementById("bannerText").textContent = payload.banner.text;
+        if (payload.banner.subBadge) document.getElementById("bannerSubBadge").textContent = payload.banner.subBadge;
+        if (payload.banner.subText) document.getElementById("bannerSubText").textContent = payload.banner.subText;
+      }
+      const syncDot = document.getElementById("syncDot");
+      const syncText = document.getElementById("syncStatusText");
+      const headerBadge = document.getElementById("headerSyncBadge");
+      syncDot.className = `w-2 h-2 rounded-full inline-block ${isLive ? "bg-emerald-500" : "bg-amber-500"}`;
+      syncText.textContent = statusLabel;
+      if (payload && payload.updatedAt) {
+        headerBadge.textContent = payload.updatedAt.slice(0, 10);
+      }
+      renderFeed();
+      if (currentTab === "scrap") renderScraps();
+    }
+
+    async function fetchLiveFeed(isManual = false) {
+      const btn = document.getElementById("refreshFeedBtn");
+      if (btn) btn.disabled = true;
+
+      // 1) 우선 로컬 캐시 로드 (초기 실행 시)
+      const cachedRaw = localStorage.getItem("ks_cached_feed_payload");
+      if (!isManual && cachedRaw) {
+        try {
+          const cached = JSON.parse(cachedRaw);
+          applyFeedPayload(cached, `저장된 최신정보 (${cached.updatedAt || "캐시"}) · 동기화 중...`, false);
+        } catch (_) {}
+      }
+
+      // 2) FEED_JSON_URL이 아직 주입되지 않은 로컬 파일 테스트 환경 처리
+      if (!FEED_JSON_URL || FEED_JSON_URL.includes("__FEED_JSON_URL__")) {
+        applyFeedPayload({ items: DEFAULT_FEED_DATA }, "기본 내장 데이터 표시 중 (GitHub 빌드 시 자동 연동)", false);
+        if (isManual) showToast("GitHub Actions로 빌드된 APK에서 실시간 동기화가 작동합니다.");
+        if (btn) btn.disabled = false;
+        return;
+      }
+
+      try {
+        const res = await fetch(`${FEED_JSON_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data || !Array.isArray(data.items) || data.items.length === 0) {
+          throw new Error("Empty feed");
+        }
+        localStorage.setItem("ks_cached_feed_payload", JSON.stringify(data));
+        applyFeedPayload(data, `실시간 동기화 완료 · 기준: ${data.updatedAt || "최신"}`, true);
+        if (isManual) showToast(`최신 안전정보 ${data.items.length}건을 업데이트했습니다.`);
+      } catch (err) {
+        if (cachedRaw) {
+          try {
+            const cached = JSON.parse(cachedRaw);
+            applyFeedPayload(cached, `오프라인 캐시 표시 중 · 기준: ${cached.updatedAt || "이전 저장본"}`, false);
+          } catch (_) {
+            applyFeedPayload({ items: DEFAULT_FEED_DATA }, "오프라인 상태 · 기본 안전정보 표시 중", false);
+          }
+        } else {
+          applyFeedPayload({ items: DEFAULT_FEED_DATA }, "오프라인 상태 · 기본 안전정보 표시 중", false);
+        }
+        if (isManual) showToast("네트워크에 연결할 수 없어 저장된 정보를 표시합니다.");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    updateScrapCounters();
+    renderFeed();
+    renderTbm();
+    renderMsds();
+    fetchLiveFeed(false);
+  </script>
+</body>
+</html>
